@@ -39,7 +39,7 @@ DEFAULT_LINT_CONFIG = {"bogus-image-options": [fix_bogus_file_options],
 # Lint errors, manual, exclusion compliance, autorun
 wikis_config = {"wikipedia:en":[{"missing-end-tag": [fix_missing_end_tag],
                                  "misnested-tag": [fix_italics_misnests, fix_misnests, fix_multiline_misnests]}, False, True, True, "6+12"],
-                "incubator":[DEFAULT_LINT_CONFIG, False, False, True, "1"],
+                "incubator":[DEFAULT_LINT_CONFIG, False, False, False, "1"],
                 "wikisource:sv":[DEFAULT_LINT_CONFIG, False, False, True, "1"],
                 "commons":[{"bogus-image-options": [fix_bogus_file_options],
                             "misnested-tag": [fix_misnests, fix_multiline_misnests],
@@ -48,7 +48,7 @@ wikis_config = {"wikipedia:en":[{"missing-end-tag": [fix_missing_end_tag],
                                  "obsolete-tag": [fix_obsolete_HTML_tags]}, False, False, True, "1"],
                 "wikisource:mul":[DEFAULT_LINT_CONFIG, False, False, True, "1"],
                 "wikisource:fr":[DEFAULT_LINT_CONFIG, False, False, True, "1"],
-                "wikisource:ru":[DEFAULT_LINT_CONFIG, True, False, True, "1"],
+                "wikisource:ru":[DEFAULT_LINT_CONFIG, False, False, True, "1"],
                 "wikisource:de":[DEFAULT_LINT_CONFIG, False, False, True, "1"]}
 
 ignored_pages = [r"\/Assessment\/.*\/\d{4}", r".*\/Archived nominations\/.*", r".*Deletion sorting.*", r".*\/Failed log\/.*", r".*\/Featured log\/.*", r".*Featured picture candidates\/.*-\d{4}", r".*\/Log\/.*", r"Peer review\/", r"Commons:Deletion requests\/Archive\/\d{4}\/\d{2}\/\d{2}", r"User:COIBot", r"Wikisource:Main Page\/Interlingua", r"Wn\/", r"\/[a-z]{2,3}$"]
