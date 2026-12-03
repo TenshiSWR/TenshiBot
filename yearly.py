@@ -6,5 +6,6 @@ db, cursor = get_database()
 cursor.execute("UPDATE misc SET wikicup_round = 1, wikicup_judge_username = NULL;")
 db.close()
 
-for task in tasks:
-    load_task(task[0], task[1])
+if __name__ == "__main__":
+    for task in tasks:
+        load_task(task[0], task[1])

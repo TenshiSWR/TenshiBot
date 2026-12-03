@@ -1,10 +1,12 @@
 from dotenv import load_dotenv
 from json import JSONDecodeError, loads
 from os import getenv
+from regex import escape, search
 import requests
 from requests_oauthlib import OAuth1
 from tqdm import tqdm
-from tools.misc import QueryError
+from tools.misc import get_database, QueryError
+from tools.lintfix_wikis import ignored_pages
 import urllib
 
 load_dotenv()
@@ -12,11 +14,17 @@ USER_AGENT = loads(getenv("USER-AGENT"))
 OAUTH_KEY = loads(getenv("OAUTH"))
 _AUTH = OAuth1(OAUTH_KEY[0], OAUTH_KEY[1], OAUTH_KEY[2], OAUTH_KEY[3])
 del OAUTH_KEY
+db, cursor = get_database()
+cursor.execute("SELECT * from incubator_testwikis_to_avoid;")
+incubator_testwikis_to_avoid = cursor.fetchall()
+db.close()
+ignored_pages += [escape(x[0]) for x in incubator_testwikis_to_avoid]
+ignored_pages = set(ignored_pages)
 
 # Important note: Local account must exist on the wiki in order to use OAuth and the API.
 
 
-def get_lint_errors(lint_type: str | bool = None, namespaces: str | bool = None, url: str = "https://en.wikipedia.org", limit: int = 0) -> list:
+def get_lint_errors(lint_type: str | bool = None, namespaces: str | bool = None, url: str = "https://en.wikipedia.org", limit: int = 0) -> set:
     S = requests.Session()
     S.auth, S.headers = _AUTH, USER_AGENT
     if type(lint_type) is str:
@@ -37,7 +45,7 @@ def get_lint_errors(lint_type: str | bool = None, namespaces: str | bool = None,
         api_query = f"{url}/w/api.php?action=query&format=json&prop=&list=linterrors&formatversion=2&lntlimit=500"
     else:
         api_query = f"{url}/w/api.php?action=query&format=json&prop=&list=linterrors&formatversion=2&lntcategories={lint_type}&lntlimit=500&lntnamespace={namespaces}"
-    full_list = []
+    full_list, lint_list = [], set()
 
     lntfrom = None
     bar = tqdm(desc=url+" Lint errors", total=max*500)
@@ -52,9 +60,41 @@ def get_lint_errors(lint_type: str | bool = None, namespaces: str | bool = None,
         except JSONDecodeError:
             print()
         try:
-            full_list += decoded["query"]["linterrors"]
+            full_list = decoded["query"]["linterrors"]
         except Exception as e:
             print(e)
+        else:
+            for error in full_list:
+                try:
+                    for page in ignored_pages:
+                        if search(page, error["title"]):
+                            raise KeyboardInterrupt
+                except KeyboardInterrupt:
+                    # pass
+                    continue
+                else:
+                    if error["category"] == "obsolete-tag" and error["params"]["name"] != "tt":
+                        lint_list.add(error["title"])
+                    elif error["category"] != "obsolete-tag":
+                        lint_list.add(error["title"])
+                    if "name" in error["templateInfo"].keys() and not search(r"^#", error["templateInfo"]["name"]):
+                        lint_list.add(error["templateInfo"]["name"])
+                """
+                for key in count.keys():
+                    if search(key, error["title"]):
+                        count[key] += 1
+                try:
+                    params[error["params"]["name"]] += 1
+                except KeyError:
+                    params[error["params"]["name"]] = 1
+
+            # Mostly for counting
+            for key, value in count.items():
+                print(key+": "+str(value))
+
+            for param, value in params.items():
+                print(param+": "+str(value))
+            """
         try:
             decoded["warnings"]
         except KeyError:
@@ -65,10 +105,11 @@ def get_lint_errors(lint_type: str | bool = None, namespaces: str | bool = None,
             lntfrom = decoded["continue"]["lntfrom"]
         except KeyError:
             break
-        if limit != 0 and len(full_list) >= limit:
+        if limit != 0 and len(lint_list) >= limit:
             break
     bar.close()
-    return full_list
+    del bar
+    return lint_list
 
 
 def get_lint_errors_page(page: str, url: str = "https://en.wikipedia.org"):

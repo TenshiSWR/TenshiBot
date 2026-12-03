@@ -68,7 +68,7 @@ def fix_misnests(page: str, text: str) -> str:
                 consecutive_tags_count += 1
                 break
             for find, replace in regexes.items():
-                if not regex.search(r"<(?:nowiki|syntaxhighlight)>.*"+find+r".*<\/(?:nowiki|syntaxhighlight)>", line):
+                if not regex.search(r"<(?:nowiki|syntaxhighlight)>(?:(?!(?:<\/(?:nowiki|syntaxhighlight)>)).)*"+find+r"(?:(?!(?:<(?:nowiki|syntaxhighlight)>)).)*<\/(?:nowiki|syntaxhighlight)>", line):
                     _ = regex.sub(find, replace, _)
             if _ != new_line:
                 new_line = _

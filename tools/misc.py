@@ -55,13 +55,23 @@ def load_task(task: str, task_number: int | str, site_name: str = "wikipedia:en"
     else:
         queryandclose("INSERT INTO task_status(task, task_number, start, site_name, status) VALUES(%(task)s, %(task_number)s, %(start)s, %(site_name)s, 'Running');", {"task": task, "task_number": task_number, "start": datetime.utcnow(), "site_name": site_name})
     try:
-        import_module(task)
+        if not task == "tasks.lintfix" and not task == "tasks.global_lintfix":
+            import_module(task)
+        elif task == "tasks.lintfix":
+            from tasks.lintfix import lintfix
+            lintfix(site_name)
+        else:
+            from tasks.global_lintfix import global_lintfix
+            global_lintfix()
     except Exception as exception:
         log_error("Fatal exception: {}".format(exception), task_number, site_name=site_name)
         queryandclose("UPDATE task_status SET end = %(end)s, status = 'Fatal exception' WHERE task = %(task)s AND site_name = %(site_name)s;", {"end": datetime.utcnow(), "task": task, "site_name": site_name})
     else:
         queryandclose("UPDATE task_status SET end = %(end)s, status = 'Ended' WHERE task = %(task)s AND site_name = %(site_name)s;", {"end": datetime.utcnow(), "task": task, "site_name": site_name})
     finally:
+        if queryandfetchone("SELECT * FROM task_status WHERE task = %(task)s AND site_name = %(site_name)s AND status = 'Running';", {"task": task, "site_name": site_name}):
+            log_error("Process terminated non-gracefully without known cause", task_number, site_name=site_name)
+            queryandclose("UPDATE task_status SET end = %(end)s, status = 'Fatal exception' WHERE task = %(task)s AND site_name = %(site_name)s AND status = 'Running';", {"end": datetime.utcnow(), "task": task, "site_name": site_name})
         print("Task {} ({}) ended at {}".format(task_number, task, datetime.utcnow().strftime("[%Y-%m-%d %H:%M:%S]")))
 
 
@@ -72,8 +82,12 @@ class LintfixModuleError(Exception):
 def log_error(error: str, task_number: int | str, error_page: str = "User:TenshiBot/Errors", site_name: str = "wikipedia:en", soft: bool = False):
     from datetime import datetime
     import pywikibot
-    site = pywikibot.Site(site_name)
-    error_page = pywikibot.Page(site, error_page)
+    if not site_name.lower() == "global":
+        site = pywikibot.Site(site_name)
+        error_page = pywikibot.Page(site, error_page)
+    else:
+        site = pywikibot.Site("meta")
+        error_page = pywikibot.Page(site, "User:TenshiBot/Global errors")
     error_text = "\n# {} (Task {}): {}\n".format(datetime.utcnow().strftime("[%Y-%m-%d %H:%M]"), str(task_number), error)
     if soft and error in error_page.text:
         return

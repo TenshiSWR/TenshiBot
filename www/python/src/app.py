@@ -71,7 +71,7 @@ def tasks():
             time_elapsed[key] = datetime.utcnow().replace(tzinfo=None)-activity[key]
             if time_elapsed[key].days > 31:
                 data[data.index(item)][5] = "N/A"  # Likewise with below, these should be removed after a while
-                queryandclose("UPDATE task_status SET status = 'N/A' WHERE task = %(task)s AND site_name = %(site_name)s;", {"task": item[0], "site_name": item[4]})
+                queryandclose("UPDATE task_status SET status = 'N/A' WHERE task = %(task)s AND site_name = %(site_name)s AND status = 'Ended';", {"task": item[0], "site_name": item[4]})
             elif time_elapsed[key].days < 1 and (time_elapsed[key].seconds // 60) >= 60:
                 time_elapsed[key] = "{} hours, {} minutes".format(time_elapsed[key].seconds // 3600, (time_elapsed[key].seconds % 3600) // 60)
             elif time_elapsed[key].days < 1 and (time_elapsed[key].seconds // 60) < 60:
