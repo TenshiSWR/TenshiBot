@@ -35,7 +35,7 @@ def lintfix(site_name: str = "wikipedia:en"):
     IGNORE_EXCLUSION_COMPLIANCE = wikis_config[site_name][2]
     db, cursor = get_database()
     cursor.execute("SELECT * from incubator_testwikis_to_avoid;")
-    incubator_testwikis_to_avoid = cursor.fetchall()
+    incubator_testwikis_to_avoid = list(cursor.fetchall())
     db.close()
     ignored_pages += [escape(x[0]) for x in incubator_testwikis_to_avoid]
     ignored_pages = set(ignored_pages)
@@ -114,7 +114,7 @@ def lintfix(site_name: str = "wikipedia:en"):
             log_error(EDIT_FAIL_PROTECTED_SUMMARY.format(page.title()), "+".join([task[1] for task in tasks]), site_name=site_name, soft=True)
         except pywikibot.exceptions.OtherPageSaveError as error:
             if search(r"wminc-error-wiki-exists", error.args):
-                incubator_testwikis_to_avoid.append(([search(r"W[a-z]\/[^/]+", page.title()).group()]))
+                incubator_testwikis_to_avoid.append((search(r"W[a-z]\/[^/]+", page.title()).group()))
                 queryandclose("INSERT INTO incubator_testwikis_to_avoid(testwiki) VALUES(%(testwiki)s);", {"testwiki":search(r"W[a-z]\/[^/]+", page.title()).group()})
             else:
                 log_error(EDIT_FAIL_WTF_SUMMARY.format(page.title()), "+".join([task[1] for task in tasks]), site_name=site_name, soft=True)
