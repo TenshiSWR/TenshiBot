@@ -32,8 +32,6 @@ def global_lintfix():
                     #print("Global lintfix: Freed up a process slot")
                     del processes[x]
                     x = 0
-        if wiki == [_ for _ in wikis_config.keys()][-1]:
-            processes[-1].join()
 
     while len(processes):
         x = 0
