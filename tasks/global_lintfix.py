@@ -6,6 +6,7 @@ from tools.misc import load_task
 
 processes = []
 process_limit = 2
+process_wait_time = 60
 
 
 def global_lintfix():
@@ -22,7 +23,7 @@ def global_lintfix():
                 break
             else:
                 #print("Global lintfix: Sleeping")
-                sleep(60)
+                sleep(process_wait_time)
             x = 0
             while x < len(processes):
                 if processes[x].is_alive():
@@ -33,4 +34,14 @@ def global_lintfix():
                     x = 0
         if wiki == [_ for _ in wikis_config.keys()][-1]:
             processes[-1].join()
+
+    while len(processes):
+        x = 0
+        while x < len(processes):
+            if processes[x].is_alive():
+                x += 1
+            else:
+                del processes[x]
+                x = 0
+        sleep(process_wait_time)
 

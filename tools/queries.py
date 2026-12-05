@@ -109,6 +109,7 @@ def get_lint_errors(lint_type: str | bool = None, namespaces: str | bool = None,
             break
     bar.close()
     del bar
+    S.close()
     return lint_list
 
 
