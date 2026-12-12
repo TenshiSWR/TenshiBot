@@ -1,6 +1,9 @@
 EDIT_FAIL_EDITCONFLICT_SUMMARY = "Edit conflicted on [[:{}]]"
 EDIT_FAIL_PROTECTED_SUMMARY = "[[:{}]] is protected"
 EDIT_FAIL_WTF_SUMMARY = "Either stopped by exclusion compliance or something else happened, failed to edit [[:{}]]"
+LINT_FALLBACK_SUMMARY = ("[[{}|Task {}]]: Fix [[mw:Help:Extension:Linter|Linter]] errors", "Tasks {}: Fix [[mw:Help:Extension:Linter|Linter]] errors")
+LINT_SUMMARIES = {"wikipedia:en":[("[[{}|Task {}]]: Fix [[Wikipedia:Linter|Linter]] errors", "Tasks {}: Fix [[Wikipedia:Linter|Linter]] errors"), ["fixed lint errors"]],
+                  "wikisource:fr":[("[[{}|Tâche {}]]: Corrige une [[Spécial:LintErrors|erreur détectée par Linter]]", "Tâches {}: Corriger une [[Spécial:LintErrors|erreur détectée par Linter]]"), []]}
 TASK1_NOTIFICATION = "[[Wikipedia:Bots/Requests for approval/TenshiBot|Notification]]: Your contested technical move request(s) has been removed from [[Wikipedia:Requested moves/Technical requests]]."
 TASK1_SUMMARY = "[[Wikipedia:Bots/Requests for approval/TenshiBot|Task 1]]: Clerk [[Wikipedia:Requested moves/Technical requests|RM/TR]]. Processed {} requests."
 TASK2_NOTIFICATION = "[[Wikipedia:Bots/Requests for approval/TenshiBot 2|Notification]]: Your Articles for Creation review(s) has been marked as ongoing for over forty-eight hours."

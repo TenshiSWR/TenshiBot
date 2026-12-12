@@ -1,9 +1,9 @@
 import pywikibot
-from regex import escape, search
+from regex import escape, purge, search
 from tools.lintfix_wikis import *
 from tools.misc import get_database, LintfixModuleError, log_error, NoChange, queryandclose
 from tools.queries import get_lint_errors, get_lint_errors_page
-from tools.summaries import EDIT_FAIL_EDITCONFLICT_SUMMARY, EDIT_FAIL_PROTECTED_SUMMARY, EDIT_FAIL_WTF_SUMMARY
+from tools.summaries import EDIT_FAIL_EDITCONFLICT_SUMMARY, EDIT_FAIL_PROTECTED_SUMMARY, EDIT_FAIL_WTF_SUMMARY, LINT_FALLBACK_SUMMARY, LINT_SUMMARIES
 
 lint_list = []
 #count = {page:0 for page in ignored_pages}
@@ -39,6 +39,7 @@ def lintfix(site_name: str = "wikipedia:en"):
     db.close()
     ignored_pages += [escape(x[0]) for x in incubator_testwikis_to_avoid]
     ignored_pages = set(ignored_pages)
+    sysop = "sysop" in site.userinfo["groups"]
 
     # Need to limit memory usage for this somehow, either by writing to a file or limiting how much errors can be processed at once
     # Leaning towards limiting how much errors can be processed since writing to a file would require cleanup afterwards.
@@ -78,10 +79,11 @@ def lintfix(site_name: str = "wikipedia:en"):
                     pass
         if not changed:
             del text
+            purge()
             continue
         page = pywikibot.Page(site, page)
         tasks = sorted(tasks.items())
-        if not "sysop" in site.userinfo["groups"] and (any([page.protection()[page_protection][0] == "sysop" for page_protection in page.protection() if page_protection == "edit"]) or "MediaWiki:" in page.title()):
+        if not sysop and (any([page.protection()[page_protection][0] == "sysop" for page_protection in page.protection() if page_protection == "edit"]) or "MediaWiki:" in page.title()):
             log_error(EDIT_FAIL_PROTECTED_SUMMARY.format(page.title()), "+".join([task[1] for task in tasks]), site_name=site_name, soft=True)
             continue
         if MANUAL:
@@ -93,15 +95,10 @@ def lintfix(site_name: str = "wikipedia:en"):
                 print(site.base_url("wiki/{}".format(page.title())))
                 continue
         page.text = text
-        if site_name == "wikipedia:en":
-            lint_errors = ("[[{}|Task {}]]: Fix [[Wikipedia:Linter|Linter]] errors", "Tasks {}: Fix [[Wikipedia:Linter|Linter]] errors")
-            tags = ["fixed lint errors"]
-        elif site_name == "wikisource:fr":
-            lint_errors = ("[[{}|Tâche {}]]: Corrige une [[Spécial:LintErrors|erreur détectée par Linter]]", "Tâches {}: Corriger une [[Spécial:LintErrors|erreur détectée par Linter]]")
-            tags = []
-        else:
-            lint_errors = ("[[{}|Task {}]]: Fix [[mw:Help:Extension:Linter|Linter]] errors", "Tasks {}: Fix [[mw:Help:Extension:Linter|Linter]] errors")
-            tags = []
+        try:
+            lint_errors, tags = LINT_SUMMARIES[site_name][0], LINT_SUMMARIES[site_name][1]
+        except KeyError:
+            lint_errors, tags = LINT_FALLBACK_SUMMARY, []
         if len(tasks) == 1:
             summary = lint_errors[0].format(tasks[0][0], tasks[0][1])
         else:
@@ -121,6 +118,7 @@ def lintfix(site_name: str = "wikipedia:en"):
         except pywikibot.exceptions.TitleblacklistError as error:
             print("TitleblacklistError: {}".format(error))
         del summary, text
+        purge()
 
 
 if __name__ == "__main__":

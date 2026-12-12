@@ -5,7 +5,7 @@ from tools.lintfix_wikis import wikis_config
 from tools.misc import load_task
 
 processes = []
-process_limit = 2
+process_limit = 3
 process_wait_time = 60
 
 
