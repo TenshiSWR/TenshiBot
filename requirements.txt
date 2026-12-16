@@ -1,0 +1,13 @@
+mwoauth~=0.4.0
+DateTime~=6.0
+python-dotenv~=1.2.4
+Flask~=3.1.3
+multiprocess~=0.70.19
+pywikibot~=11.10.0
+mwparserfromhell~=0.7.3
+regex~=2026.12.10
+tqdm~=4.70.2
+requests~=2.34.2
+requests-oauthlib~=2.0.0
+pwiki~=1.3.1
+dateparser~=1.5.1
