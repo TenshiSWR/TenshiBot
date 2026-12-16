@@ -17,7 +17,8 @@ transclusions = wiki.what_transcludes_here("Template:Copyvio", ns=[NS.MAIN, NS.F
 
 
 copyright_problems = wiki.page_text("Wikipedia:Copyright problems")
-subpages = mquery.page_text(wiki, re.findall(r"Wikipedia:Copyright problems\/\d{4}\s[A-z]*\s\d*", copyright_problems))
+_ = datetime.datetime.utcnow()
+subpages = mquery.page_text(wiki, re.findall(r"Wikipedia:Copyright problems\/\d{4}\s[A-z]*\s\d*", copyright_problems)+["Wikipedia:Copyright problems/{}".format((_-datetime.timedelta(days=i)).strftime("%Y %B")+" "+str((_-datetime.timedelta(days=i)).day).strip()) for i in range(0, 8)])
 unlisted_copyright_problems, unlisted_subpages = [], []
 site = pywikibot.Site()
 redirects = ["Copyvio"]+[redirect.title(with_ns=False) for redirect in pywikibot.Page(site, "Template:Copyvio").backlinks(filter_redirects=True, namespaces="Template")]
@@ -65,7 +66,6 @@ for page in transclusions:
         unlisted_copyright_problems.append(page)
         print("{} is not listed in any listed Copyright problems subpages".format(page))
 
-site = pywikibot.Site()
 report_page = pywikibot.Page(site, "User:TenshiBot/Unlisted copyright problems")
 
 report_page.text = "\n".join(["<div style=display:inline-grid>", '{| class="wikitable"', "|+ <u>Unlisted articles with copyright problems</u>\n"])

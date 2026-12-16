@@ -70,7 +70,10 @@ def lintfix(site_name: str = "wikipedia:en"):
                     new_text, task = fix(page, text), function_to_summary[fix.__name__][site_name]
                     if new_text != text:
                         changed = True
-                        tasks[task[0]] = task[1]
+                        if not task[0] is list:
+                            tasks[task[0]] = task[1]
+                        else:
+                            tasks = tasks | {page:text for page, text in task}
                         text = new_text
                     del new_text, task
                 except LintfixModuleError as error:

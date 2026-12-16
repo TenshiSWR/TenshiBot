@@ -9,7 +9,7 @@ regexes = {
     r'^<center>[\n\s]*?(^\{\|(?![^\n]*?style *?= *?\"[^\"]+?\")[^\n]*?)((?:(?:(?!(?:\|\})).)*?)\|\})[\n\s]*?<\/center>': r'\1 style="margin: auto;"\2',
     r'^<center>[\n\s]*?(^\{\|[^<>|!]*?style *?= *?\"(?:(?:(?!(?: \"|\"|\n)).)+?))(?<!;)(?<!(?:margin|margin-(?:bottom|left|right|up)):[^\n]*?)(\"[^\}]+?(?:(?:(?!(?:\|\})).)*?)\|\})[\n\s]*?<\/center>': r'\1; margin: auto;\2',
     r'^<center>[\n\s]*?(^<gallery(?:(?:(?!(?: ?[<>]|(?:class|perrow)=)).)*?))(>.*?<\/gallery>)[\n\s]*?<\/center>': r'\1 class="center"\2',
-    r'^<center>[\n\s]*?(^<gallery(?:(?:(?!(?:[<>]|(?:class|perrow)=)).)*?))(?<! ) +?(>.*?<\/gallery>)[\n\s]*?<\/center>': r'\1 class="center"\2',
+    r'^<center>[\n\s]*?(^<gallery(?:(?:(?!(?:[<>]|(?:class|perrow)=)).)*?))(?<! ) +?(>.*?<\/gallery>)[\n\s]*?<\/center>': r'\1 class="center"\2',  # Why does this exist?
     r'<center style="([^"]+)(?<!(?:text-align: *center[^\n]*?|;))">((?:(?!(?:{\||\|}(?!\})|(?<!<center[^>]*?>)<\/center>|<\/center>(?=<\/center>)|<\/?gallery>|<center[^>]*?>[^<]*?(?!<\/center>[^<]*?<\/center>))).)*?)<\/center>': r'<div style="\1; text-align: center;">\2</div>',
     r'<center style="([^"]+)(?<!(?:text-align: *center[^\n]*?|;));">((?:(?!(?:{\||\|}(?!\})|(?<!<center[^>]*?>)<\/center>|<\/center>(?=<\/center>)|<\/?gallery>|<center[^>]*?>[^<]*?(?!<\/center>[^<]*?<\/center>))).)*?)<\/center>': r'<div style="\1; text-align: center;">\2</div>'
 }

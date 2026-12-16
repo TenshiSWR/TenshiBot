@@ -78,7 +78,7 @@ for page in pages:
     old_text = text
     for _ in regexes.values():
         for find, replace in _:
-            if not regex.search(r"<(?:nowiki|syntaxhighlight)>.*"+find+r".*<\/(?:nowiki|syntaxhighlight)>", text):
+            if not regex.search(r"<(?:nowiki|syntaxhighlight)>(?:(?!(?:<\/(?:nowiki|syntaxhighlight)>)).)*"+find+r"(?:(?!(?:<(?:nowiki|syntaxhighlight)>)).)*<\/(?:nowiki|syntaxhighlight)>", text, flags=regex.DOTALL|regex.MULTILINE):
                 #print(find+" | "+replace)
                 text = regex.sub(find, replace, text, flags=regex.DOTALL|regex.MULTILINE)
     if old_text == text:

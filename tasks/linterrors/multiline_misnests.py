@@ -9,7 +9,7 @@ def fix_multiline_misnests(page: str, text: str) -> str:
     misnests = {}
     x = 0
     while x < len(tags):
-        if not regex.search(r"<{}[^>]*?>".format(tags[x]), text, flags=regex.I):
+        if not regex.search(r"<{}(?: [^>]*?)?>".format(tags[x]), text, flags=regex.I):
             tags.pop(x)
         else:
             x += 1
@@ -19,7 +19,7 @@ def fix_multiline_misnests(page: str, text: str) -> str:
         misnests["<{}>".format(tag)], misnests["</{}>".format(tag)] = [], []
         cot, cct = "<{}>".format(tag), "</{}>".format(tag)  # Current opening/closing tag
         for i, line in enumerate(lines):
-            opening_tag = len(regex.findall("<{}[^>]*?>".format(tag), line, flags=regex.I))-len(regex.findall(r"<nowiki>.*<{}[^>]*?>.*<\/nowiki>".format(tag), line, flags=regex.I))
+            opening_tag = len(regex.findall("<{}(?: [^>]*?)?>".format(tag), line, flags=regex.I))-len(regex.findall(r"<nowiki>.*<{}(?: [^>]*?)?>.*<\/nowiki>".format(tag), line, flags=regex.I))
             closing_tag = len(regex.findall(regex.escape(cct), line, flags=regex.I))-len(regex.findall(r"<nowiki>.*{}.*<\/nowiki>".format(regex.escape(cct)), line, flags=regex.I))
             if opening_tag > closing_tag:
                 misnests[cot].append((len(regex.findall(r"[\*#:]*", line, flags=regex.I)[0]), i))
@@ -78,8 +78,10 @@ def fix_multiline_misnests(page: str, text: str) -> str:
         fixes = []
         for i in range(len(misnests[cot])):
             try:
-                _ = regex.search(r"<{}([^>]*?)>".format(tag), lines[misnests[cot][i][1]]).group(1)
+                _ = regex.search(r"<{}( [^>]*?)?>".format(tag), lines[misnests[cot][i][1]]).group(1)
             except AttributeError:
+                _ = ""
+            if _ is None:
                 _ = ""
             if regex.search(r"^==+.*=*", lines[misnests[cot][i][1]]):
                 fixes.append((misnests[cot][i][1], regex.sub(r"^( *==+ *)(?:<{}{}>)?([^<]+)(?:{})?( *==+ *)$".format(tag, _, regex.escape(cct)), r"\1<{}{}>\2{}\3".format(tag, _, cct), lines[misnests[cot][i][1]], flags=regex.I)))
@@ -119,7 +121,7 @@ def fix_multiline_misnests(page: str, text: str) -> str:
             z = 0
             if len(opening_tag) or len(closing_tag):
                 print("(Post-post filtering) Unclosed html tag ({}): {}".format(fixes[i][0], fixes[i][1]))
-            elif regex.search(r"<{}[^>]*?>(?:(?!{}).)*?<{}[^>]*?>".format(tag, regex.escape(cct), tag), fixes[i][1], flags=regex.I) or regex.search(r"{}(?:(?!<{}[^>]*?>).)*?{}".format(regex.escape(cct), tag, regex.escape(cct)), fixes[i][1], flags=regex.I):
+            elif regex.search(r"<{}(?: [^>]*?)?>(?:(?!{}).)*?<{}(?: [^>]*?)?>".format(tag, regex.escape(cct), tag), fixes[i][1], flags=regex.I) or regex.search(r"{}(?:(?!<{}(?: [^>]*?)?>).)*?{}".format(regex.escape(cct), tag, regex.escape(cct)), fixes[i][1], flags=regex.I):
                 print("(Post-post filtering) Double markup ({}): {}".format(fixes[i][0], fixes[i][1]))
             elif (len(regex.findall(r"\[\[", fixes[i][1], flags=regex.I))-len(regex.findall(r"<nowiki>.*\[\[.*<\/nowiki>", fixes[i][1], flags=regex.I))) > (len(regex.findall(r"\]\]", fixes[i][1], flags=regex.I))-len(regex.findall(r"<nowiki>.*\]\].*<\/nowiki>", fixes[i][1], flags=regex.I))):
                 print("(Post-post filtering) Unclosed wikilink ({}): {}".format(fixes[i][0], fixes[i][1]))
