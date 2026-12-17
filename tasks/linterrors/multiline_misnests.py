@@ -92,7 +92,7 @@ def fix_multiline_misnests(page: str, text: str) -> str:
                 if regex.search(r"^==+.*=*", lines[y]) and not regex.search(r"<nowiki>.*==+.*=*.*<\/nowiki>", lines[y]):
                     fixes.append((y, regex.sub(r"^(==+ *)(?:<{}{}>)?([^<]+)(?:{})?( *==+ *)$".format(tag, _, regex.escape(cct)), r"\1<{}{}>\2{}\3".format(tag, _, cct), lines[y])))
                 else:
-                    fixes.append((y, regex.sub(r"^([\*#: ]*)(.*)$", r"\1<{}{}>\2{}".format(tag, _, cct), lines[y])))
+                    fixes.append((y, regex.sub(r"^([\*#: ]*)(.+)$", r"\1<{}{}>\2{}".format(tag, _, cct), lines[y])))
             if regex.search(r"^==+.*=*", lines[misnests[cct][i][1]]):
                 fixes.append((misnests[cct][i][1], regex.sub(r"^(==+ *)(?:<{}{}>)?([^<]+)(?:{})?( *==+ *)$".format(tag, _, regex.escape(cct)), r"\1<{}{}>\2{}\3".format(tag, _, cct), lines[misnests[cct][i][1]], flags=regex.I)))
             else:
@@ -139,6 +139,8 @@ def fix_multiline_misnests(page: str, text: str) -> str:
                 print("(Post-post filtering) Lone br tag")
             elif regex.search(r"(?<!.*''.*)''(?:(?:(?!(?:'')).)*)$", fixes[i][1], flags=regex.I):
                 print("(Post-post filtering) Unclosed italic tag")
+            elif regex.search(r"^<[^<>]+>\| *[^{}<>=]+=", fixes[i][1], flags=regex.I):
+                print("(Post-post filtering) Malformed template parameter")
             else:
                 i += 1
                 continue
@@ -156,6 +158,8 @@ def fix_multiline_misnests(page: str, text: str) -> str:
         for fix in fixes:
             lines[fix[0]] = fix[1]
         text = "\n".join(lines)
-        text = regex.sub(r"(?<!<nowiki>.*?){} *{}(?!<\/nowiki>)".format(cot, regex.escape(cct)), "", text, flags=regex.I)  # Final sanity check because it cannot remove on its own a single </s>
+        # Final sanity check because it cannot remove on its own a single </s>
+        text = regex.sub(r"^ *(?<!<nowiki>.*?){} *{}(?!<\/nowiki>) *$[\n\r]".format(cot, regex.escape(cct)), "", text, flags=regex.I|regex.M)
+        text = regex.sub(r"(?<!<nowiki>.*?){} *{}(?!<\/nowiki>)".format(cot, regex.escape(cct)), "", text, flags=regex.I)
     #pywikibot.showDiff(pywikibot.Page(site, page).text, text)
     return text

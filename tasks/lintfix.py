@@ -51,7 +51,7 @@ def lintfix(site_name: str = "wikipedia:en"):
         print("Lintfix: {} ({}/{})".format(page, i, total))
         text = pywikibot.Page(site, page).text
         if site_name == "incubator" and any((True for x in incubator_testwikis_to_avoid if x[0] in page)):
-            print("Page is part of testwiki's to avoid ({}).".format([x for x in incubator_testwikis_to_avoid if x[0] in page][0][0]))
+            print("Page is part of testwiki's to avoid ({}).".format([x for x in incubator_testwikis_to_avoid if x[0] in page][0]))
             continue
         changed = False
         tasks = {}

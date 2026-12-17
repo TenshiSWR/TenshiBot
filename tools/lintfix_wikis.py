@@ -38,7 +38,7 @@ DEFAULT_LINT_CONFIG = {"bogus-image-options": [fix_bogus_file_options],
 
 # Lint errors, manual, exclusion compliance, autorun
 wikis_config = {"wikipedia:en":[{"missing-end-tag": [fix_missing_end_tag],
-                                 "misnested-tag": [fix_italics_misnests, fix_misnests, fix_multiline_misnests]}, False, True, True, "6+12"],
+                                 "misnested-tag": [fix_italics_misnests, fix_misnests, fix_multiline_misnests]}, True, True, True, "6+12"],
                 "incubator":[DEFAULT_LINT_CONFIG, False, False, True, "1"],
                 "wikisource:sv":[DEFAULT_LINT_CONFIG, False, False, True, "1"],
                 "commons":[{"bogus-image-options": [fix_bogus_file_options],
